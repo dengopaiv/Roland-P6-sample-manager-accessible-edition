@@ -615,7 +615,7 @@ following pads in order. Requires `tkinterdnd2`.
 > order with it, rather than becoming a stop that does nothing.
 
 
-![Wavetable synthesizer](https://github.com/j0kerpack/Roland-P6-sample-manager/blob/main/PyP6MultiBank.png)
+![All banks view](https://github.com/j0kerpack/Roland-P6-sample-manager/blob/main/PyP6MultiBank.png)
 
 The view dropdown in the top bar switches between **Single bank** and **All
 banks**. The all-banks grid shows every bank as a row of 6 compact pads -
@@ -756,7 +756,7 @@ a `.PRM` telling the P-6 how to loop them.
 
 **On the P-6**
 
-Transfer the bank, then set **SIZE to 1** and turn **START**. Positions 0 to
+Transfer the bank, then set **SIZE to 1** (should be set automatically by PyP6) and turn **START**. Positions 0 to
 254 each select one waveform. Position 255 sits past the last one and does
 not produce a usable sound - that is a property of the P-6, not a fault in
 the table.
