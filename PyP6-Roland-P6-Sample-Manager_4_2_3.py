@@ -1640,12 +1640,10 @@ GLYPH_NAMES = {
     "P6 \u2192 Bank": "Import from the P-6 into this bank",
     "\u2212": "Minus",
     "+": "Plus",
-    # 4.2.3: the all-banks overview captions its five pad buttons with a
-    # single letter each, which is unreadable on its own.
-    "L": "Load sample",
-    "C": "Chop",
-    "S": "Synth",
-    "M": "Force mono for this bank",
+    # The all-banks overview captions its pad buttons with a single letter
+    # each. Those are named on the buttons themselves, not here: this table
+    # is keyed on the caption alone, so "C": "Chop" also renamed the bank C
+    # tick box in the preset dialogs to "Chop".
     "Drag": "Drag mode",
 }
 a11y.caption_names = GLYPH_NAMES
@@ -7760,6 +7758,7 @@ class PresetSaveDialog(FolderNavMixin, tk.Toplevel):
             var = tk.BooleanVar(value=has_samples)
             self.bank_vars[bank] = var
             cb = tk.Checkbutton(bank_row, text=bank, variable=var)
+            a11y.label(cb, name="Bank %s" % bank)
             style_checkbutton(cb)
             cb.config(bg=BG_PANEL, activebackground=BG_PANEL)
             cb.pack(side="left", padx=6)
@@ -7987,6 +7986,7 @@ class PresetLoadDialog(FolderNavMixin, tk.Toplevel):
             self.bank_vars[bank] = var
             cb = tk.Checkbutton(bank_row, text=bank, variable=var, state="disabled",
                                  command=self._on_bank_checkbox_changed)
+            a11y.label(cb, name="Bank %s" % bank)
             style_checkbutton(cb)
             cb.config(bg=BG_PANEL, activebackground=BG_PANEL)
             cb.pack(side="left", padx=6)
@@ -28322,6 +28322,9 @@ class CompactSlot:
                                  font=ui_font(8, "bold"))
             btn.pack(side="left", padx=1)
             add_tooltip(btn, help_text)
+            spoken = COMPACT_BUTTON_NAMES.get(text)
+            if spoken:
+                a11y.label(btn, name=spoken)
             return btn
 
         self.load_btn = make("L", BTN_PURPLE, "load_sample",
@@ -28603,6 +28606,12 @@ class CompactSlot:
         else:
             color = BORDER_COLOR
         self.outer.config(highlightbackground=color, highlightcolor=color)
+
+
+# Spoken names for the overview's single-letter pad buttons. Set on each
+# button rather than through GLYPH_NAMES, which matches any widget with the
+# same caption - including a tick box for bank C.
+COMPACT_BUTTON_NAMES = {"L": "Load sample", "C": "Chop", "S": "Synth"}
 
 
 def _wrap_two_lines(font, text, avail):

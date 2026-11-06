@@ -409,6 +409,14 @@ check("Bank C" in cell.accessible_summary() and "pad 4" in cell.accessible_summa
 check(a11y._group_name_for(cell.load_btn) == cell.accessible_summary(),
       "its buttons inherit that as their group",
       str(a11y._group_name_for(cell.load_btn)))
+# Named on the buttons, not through the caption table: a bare "C" there
+# also renamed the preset dialogs' bank C tick box to "Chop".
+check(a11y.name_of(cell.load_btn) == "Load sample"
+      and a11y.name_of(cell.chop_btn) == "Chop"
+      and a11y.name_of(cell.synth_btn) == "Synth",
+      "its single-letter buttons are named for what they do")
+check("C" not in app_module.GLYPH_NAMES,
+      "and a lone letter is no longer renamed everywhere it appears")
 
 # The bank selector has nothing to do here, and a greyed control that the
 # keyboard still stops on is exactly the dead end this layer rules out.
