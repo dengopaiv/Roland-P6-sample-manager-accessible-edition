@@ -899,8 +899,12 @@ powershell -ExecutionPolicy Bypass -File build_windows_exe.ps1
 
 It checks the prerequisites, runs the accessibility audit and the keyboard
 tests, and only then builds `dist\PyP6-Roland-P6-Sample-Manager_4_2_3.exe` -
-one file, Python included, nothing to install on the target machine. To skip
-the checks and build directly:
+one file, Python included, nothing to install on the target machine. Next to
+it, `dist\PyP6-Roland-P6-Sample-Manager_4_2_3.zip` holds the `.exe`, this
+README as both `.md` and `.html`, and the `LICENSE` - the HTML copy is the
+one to read with a screen reader, since a browser lets you jump between its
+headings. Making it needs `pip install markdown`; without that the zip
+carries the `.md` only. To skip the checks and build directly:
 
 ```
 pyinstaller --clean --noconfirm PyP6.spec

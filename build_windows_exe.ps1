@@ -141,6 +141,30 @@ if (-not (Test-Path $exe)) { throw "PyInstaller reported success but $exe is not
 $sizeMb = [math]::Round((Get-Item $exe).Length / 1MB, 1)
 Write-Host "`nBuilt $exe ($sizeMb MB)" -ForegroundColor Green
 Write-Host "Python and every dependency are inside it - nothing to install on the target machine."
+
+# --- the release zip --------------------------------------------------------
+#
+# The .exe plus its documentation, made in the same run so the two cannot
+# drift apart. The README goes in twice: as .md, and as .html, which a
+# screen reader can navigate by heading - the .md in Notepad is one long
+# run of text.
+
+Write-Host "`nPackaging..." -ForegroundColor Cyan
+$stage = Join-Path "build" "release"
+Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $stage | Out-Null
+Copy-Item $exe, "README.md", "LICENSE" -Destination $stage
+$docs = Invoke-Python @("readme_to_html.py", "README.md", (Join-Path $stage "README.html"))
+if ($docs.Code -ne 0) {
+    Write-Host ("WARNING: README.html was not made (" + ($docs.Output -join " ") +
+                "). The zip carries README.md only.") -ForegroundColor Yellow
+    Write-Host "         Fix: pip install markdown, then rebuild." -ForegroundColor Yellow
+}
+$zip = Join-Path "dist" ($Name + ".zip")
+Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -Force
+$zipMb = [math]::Round((Get-Item $zip).Length / 1MB, 1)
+$contents = (Get-ChildItem $stage | ForEach-Object { $_.Name }) -join ", "
+Write-Host "Built $zip ($zipMb MB): $contents" -ForegroundColor Green
 Write-Host "`nBefore publishing, start it once and check that:"
 Write-Host "  - it speaks its name and version on launch"
 Write-Host "  - Tab moves between controls and each one is announced"
