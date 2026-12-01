@@ -89,7 +89,7 @@ _log_timing("tkinter imported")
 try:
     from pyp6_accessibility import (
         a11y, install_dialog_support, prepare_dialog, first_focusable,
-        focusable_within, is_focusable,
+        focusable_within, is_focusable, close_toplevel_event,
     )
 except ImportError as _a11y_import_error:  # pragma: no cover - packaging slip
     raise SystemExit(
@@ -2675,6 +2675,9 @@ class RoundedDropdown(tk.Canvas):
         # cascades) - as a readable list rather than a drawn menu.
         for sequence in ("<Return>", "<KP_Enter>", "<space>", "<Alt-Down>", "<F4>"):
             self.bind(sequence, self._open_menu_keyboard)
+        # Without this the <F4> above also matches Alt+F4, and the window
+        # would open this list instead of closing.
+        self.bind("<Alt-F4>", close_toplevel_event)
         # The trace id is kept so it can be taken off again on destroy.
         #
         # This used to be an anonymous lambda with no way to remove it, which

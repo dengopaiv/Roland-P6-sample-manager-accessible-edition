@@ -943,6 +943,9 @@ class Accessibility:
         root.bind_all("<Control-Shift-A>", lambda e: self._key(self.repeat_last), add="+")
         root.bind_all("<Control-Shift-W>", lambda e: self._key(self.where_am_i), add="+")
         root.bind_all("<Control-Shift-S>", lambda e: self._key(self.toggle_enabled), add="+")
+        # Alt+F4 has to be claimed explicitly, or the app's own F4 shortcut
+        # catches it (see close_toplevel_event).
+        root.bind_all("<Alt-F4>", close_toplevel_event)
         # Ctrl on its own silences speech - the convention every screen
         # reader user already has in their fingers.
         root.bind_all("<Control_L>", lambda e: self.silence(), add="+")
@@ -1111,6 +1114,29 @@ def _focus_next_event(event):
 def _focus_prev_event(event):
     try:
         event.widget.tk_focusPrev().focus_set()
+    except Exception:
+        pass
+    return "break"
+
+
+def close_toplevel_event(event):
+    """Alt+F4: closes the window the keyboard is in, as the title bar's X would.
+
+    Tk matches a binding with no modifiers against the same key *with*
+    modifiers, so the app's global F4 (switch views) also caught Alt+F4 -
+    and its "break" kept the keystroke from Windows, so Alt+F4 switched
+    the view instead of closing anything. An explicit <Alt-F4> binding is
+    more specific and wins. It runs the window's own WM_DELETE_WINDOW
+    handler, so a dialog cancels (and stops playback, etc.) exactly as it
+    does from the X, and a window without one is destroyed - Tk's default.
+    """
+    try:
+        top = event.widget.winfo_toplevel()
+        command = top.protocol("WM_DELETE_WINDOW")
+        if command:
+            top.tk.call(command)
+        else:
+            top.destroy()
     except Exception:
         pass
     return "break"

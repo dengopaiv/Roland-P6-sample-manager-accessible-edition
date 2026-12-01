@@ -446,6 +446,44 @@ root.update()
 root.update_idletasks()
 check(app._view_mode == "single", "F4 switches back", app._view_mode)
 
+print("\n--- Alt+F4 closes the window, not the view ---")
+# A binding with no modifiers also matches the key *with* them, so the
+# global F4 above used to catch Alt+F4, switch the view and "break" - the
+# window never closed. Each case checks that the close happened and that
+# nothing an F4 does happened instead.
+closed = []
+dialog = tk.Toplevel(root)
+dialog.protocol("WM_DELETE_WINDOW", lambda: (closed.append("dialog"), dialog.destroy()))
+dialog_entry = tk.Entry(dialog)
+dialog_entry.pack()
+press(dialog_entry, "<Alt-F4>")
+check(closed == ["dialog"] and not dialog.winfo_exists(),
+      "Alt+F4 in a dialog runs its close handler", str(closed))
+check(app._view_mode == "single", "and leaves the view alone", app._view_mode)
+
+# The main window, with its close stubbed so the test can carry on.
+del closed[:]
+root.protocol("WM_DELETE_WINDOW", lambda: closed.append("main"))
+press(app.pad_widgets[2].load_btn, "<Alt-F4>")
+check(closed == ["main"], "Alt+F4 in the main window closes it", str(closed))
+check(app._view_mode == "single", "instead of switching to all banks",
+      app._view_mode)
+
+# A combo box has an F4 of its own (open the list), which runs before the
+# global bindings - it needs its own Alt+F4 or it opens the list instead.
+del closed[:]
+opened = []
+_real_open_menu = app_module.open_menu_accessibly
+app_module.open_menu_accessibly = lambda *a, **k: opened.append(a)
+dropdown = next(w for w in app_module.focusable_within(root)
+                if isinstance(w, app_module.RoundedDropdown))
+press(dropdown, "<Alt-F4>")
+app_module.open_menu_accessibly = _real_open_menu
+check(closed == ["main"] and not opened,
+      "Alt+F4 on a combo box closes the window instead of opening the list",
+      "closed=%s opened=%d" % (closed, len(opened)))
+root.protocol("WM_DELETE_WINDOW", "")
+
 print()
 print("=" * 60)
 print("%d checks, %d failures" % (checks, len(failures)))
