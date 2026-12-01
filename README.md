@@ -29,12 +29,12 @@ files built from several sources at once, **time-stretching that changes
 length without moving pitch**, and a **wavetable synthesizer** that turns a
 pad into 255 waveforms you step through with the START knob.
 
-> **Windows users:** one command builds a standalone **Windows x64
-> executable** with PyInstaller, bundling **all dependencies, including
-> ffmpeg/ffprobe and the screen reader libraries**. The machine you run it
-> on needs no Python, pip packages or separate ffmpeg setup. This fork does
-> not ship a prebuilt one - upstream's has no accessibility layer in it.
-> See Section 2.1.
+> **Windows users:** download the standalone **Windows x64 executable**
+> from [Releases](https://github.com/dengopaiv/Roland-P6-sample-manager-accessible-edition/releases/latest).
+> It bundles **all dependencies, including ffmpeg/ffprobe and the screen
+> reader libraries**, so the machine you run it on needs no Python, pip
+> packages or separate ffmpeg setup. Upstream's prebuilt one has no
+> accessibility layer in it - take this one. See Section 2.1.
 
 If it saves you time, there is a Ko-fi link under **Settings → Donate**:
 [ko-fi.com/j0kerpack](https://ko-fi.com/j0kerpack). The app is free and
@@ -381,25 +381,29 @@ than 8.6.15 the Synth dialog can come up with its family lists unpainted;
 
 ### 2.1 Option A: Prebuilt Windows x64 Executable (no setup)
 
-> **This fork does not currently ship one.** Upstream's prebuilt `.exe` is
-> built from upstream's source and therefore has **none of the
-> accessibility layer** in it - it is a single blank rectangle to NVDA and
-> JAWS, which is the whole problem this edition exists to fix. Running it
-> would defeat the point, so it is not offered here.
+> Download `PyP6-Roland-P6-Sample-Manager_4_2_3.zip` from the
+> [latest release](https://github.com/dengopaiv/Roland-P6-sample-manager-accessible-edition/releases/latest)
+> and unzip it anywhere. It holds the `.exe`, this README as `.md` and as
+> `.html` (the HTML copy is the one to read with a screen reader - a browser
+> lets you jump between its headings), and the `LICENSE`. Run the `.exe`;
+> there is no installer.
 >
-> Build your own instead - it takes one command and produces exactly the
-> same kind of self-contained `.exe`, with speech included:
+> The `.exe` bundles **every dependency inside the file** - Python itself,
+> pydub, sounddevice/soundfile, `accessible_output2` with the NVDA and
+> Dolphin controller DLLs, and **ffmpeg.exe / ffprobe.exe** - so there is
+> nothing to install on the machine you run it on. Check **Settings ->
+> About -> Speech output** to confirm which screen reader it resolved to.
+>
+> Do not use upstream's prebuilt `.exe` for this: it is built from
+> upstream's source and has **none of the accessibility layer** in it - a
+> single blank rectangle to NVDA and JAWS, which is the whole problem this
+> edition exists to fix.
+>
+> To build the same `.exe` yourself, one command does it (see Section 7):
 >
 > ```
 > powershell -ExecutionPolicy Bypass -File build_windows_exe.ps1
 > ```
->
-> See Section 7. It bundles **every dependency inside the file** - Python
-> itself, pydub, sounddevice/soundfile, `accessible_output2` with the NVDA
-> and Dolphin controller DLLs, and **ffmpeg.exe / ffprobe.exe** - so there
-> is nothing to install on the machine you run it on. Check **Settings ->
-> About -> Speech output** in the result to confirm which screen reader it
-> resolved to.
 >
 > Windows SmartScreen or your antivirus may flag an unsigned executable on
 > first run; choose "Run anyway" / allow it if you trust the source.
