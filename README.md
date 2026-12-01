@@ -914,9 +914,14 @@ carries the `.md` only. To skip the checks and build directly:
 pyinstaller --clean --noconfirm PyP6.spec
 ```
 
-`PyP6.spec` picks up `ffmpeg.exe` and `ffprobe.exe` from `PATH`, or from a
-`vendor\` folder next to the spec if you want to pin a particular copy. If it
-finds neither it says so and builds anyway - the result runs, but without MP3
+`PyP6.spec` bundles `ffmpeg.exe` and `ffprobe.exe` from a pinned folder if
+it finds one - the folder named by the `PYP6_FFMPEG_DIR` environment
+variable, then `%LOCALAPPDATA%\PyP6-build\ffmpeg`, then a `vendor\` folder
+next to the spec - and otherwise from `PATH`. Pin the **essentials** build
+from [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) for a release: the
+"full" build that `winget install Gyan.FFmpeg` puts on `PATH` roughly
+doubles the `.exe` for codecs this app never uses. If it finds ffmpeg
+nowhere it says so and builds anyway - the result runs, but without MP3
 support or rate/pitch/mono conversion.
 
 The equivalent one-liner, if you would rather not use the spec:

@@ -81,15 +81,40 @@ datas += [("pyp6logo.ico", ".")]
 # them at the top of the bundle before falling back to PATH, so shipping
 # them here is what makes MP3 loading and rate/pitch/mono conversion work on
 # a machine with no ffmpeg installed - which is the whole point of a
-# single-file build. A vendor/ folder next to this spec wins over PATH so a
-# release build can pin a known-good copy.
+# single-file build.
+#
+# A release build should pin a known-good, small copy rather than take
+# whatever is on PATH: winget's Gyan.FFmpeg is the "full" build, which
+# doubles the .exe (and what it unpacks on every launch) over the
+# "essentials" build for codecs this app never uses. Pinned copies are
+# looked for, in order, in:
+#   1. the folder named by the PYP6_FFMPEG_DIR environment variable
+#   2. %LOCALAPPDATA%\PyP6-build\ffmpeg  (outside the repo, so the
+#      working tree holds no third-party executables)
+#   3. ./vendor/ next to this spec
+# and only then on PATH.
 import shutil
+
+
+def _ffmpeg_pin_dirs():
+    dirs = []
+    if os.environ.get("PYP6_FFMPEG_DIR"):
+        dirs.append(os.environ["PYP6_FFMPEG_DIR"])
+    if os.environ.get("LOCALAPPDATA"):
+        dirs.append(os.path.join(os.environ["LOCALAPPDATA"], "PyP6-build", "ffmpeg"))
+    dirs.append("vendor")
+    return dirs
+
 
 _missing_ffmpeg = []
 for _tool in ("ffmpeg", "ffprobe"):
     _exe_name = _tool + (".exe" if os.name == "nt" else "")
-    _vendored = os.path.join("vendor", _exe_name)
-    _found = _vendored if os.path.exists(_vendored) else shutil.which(_tool)
+    _found = None
+    for _dir in _ffmpeg_pin_dirs():
+        if os.path.exists(os.path.join(_dir, _exe_name)):
+            _found = os.path.join(_dir, _exe_name)
+            break
+    _found = _found or shutil.which(_tool)
     if _found:
         binaries.append((_found, "."))
         print("PyP6.spec: bundling %s from %s" % (_tool, _found))
@@ -99,7 +124,8 @@ for _tool in ("ffmpeg", "ffprobe"):
 if _missing_ffmpeg:
     print("PyP6.spec: WARNING - %s not found, so this build will NOT support "
           "MP3 files or sample rate/pitch/mono conversion. Install ffmpeg and "
-          "put it on PATH, or drop the executables in ./vendor/, and rebuild."
+          "put it on PATH, or put the executables in %%LOCALAPPDATA%%\\PyP6-build\\ffmpeg, "
+          "and rebuild."
           % " and ".join(_missing_ffmpeg))
 
 

@@ -94,19 +94,32 @@ foreach ($module in $recommended.Keys) {
 # it into the .exe when it can find it; without it the resulting build has no
 # MP3 support and no rate/pitch/mono conversion, and nothing in the running
 # app says why beyond a warning dialog.
+# The spec looks for a pinned copy first (same order as here), then PATH.
+$pinDirs = @()
+if ($env:PYP6_FFMPEG_DIR) { $pinDirs += $env:PYP6_FFMPEG_DIR }
+if ($env:LOCALAPPDATA) { $pinDirs += (Join-Path $env:LOCALAPPDATA "PyP6-build\ffmpeg") }
+$pinDirs += "vendor"
 $ffmpegFound = $true
+$ffmpegFromPath = $false
 foreach ($tool in @("ffmpeg", "ffprobe")) {
-    $vendored = Join-Path "vendor" ($tool + ".exe")
-    if (-not (Test-Path $vendored) -and -not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+    $pinned = $pinDirs | Where-Object { Test-Path (Join-Path $_ ($tool + ".exe")) } | Select-Object -First 1
+    if ($pinned) { continue }
+    if (Get-Command $tool -ErrorAction SilentlyContinue) {
+        $ffmpegFromPath = $true
+    } else {
         $ffmpegFound = $false
-        Write-Host ("WARNING: " + $tool + " was not found on PATH or in .\vendor\") -ForegroundColor Yellow
+        Write-Host ("WARNING: " + $tool + " was not found in a pinned folder or on PATH") -ForegroundColor Yellow
     }
 }
 if (-not $ffmpegFound) {
     Write-Host ("         The .exe will still build and run, but MP3 files and " +
                 "rate/pitch/mono conversion will not work in it.") -ForegroundColor Yellow
-    Write-Host ("         Fix: install ffmpeg (winget install Gyan.FFmpeg) or copy " +
-                "ffmpeg.exe and ffprobe.exe into .\vendor\, then rebuild.") -ForegroundColor Yellow
+    Write-Host ("         Fix: unzip gyan.dev's ffmpeg-release-essentials.zip and copy " +
+                "ffmpeg.exe and ffprobe.exe into %LOCALAPPDATA%\PyP6-build\ffmpeg, then rebuild.") -ForegroundColor Yellow
+} elseif ($ffmpegFromPath) {
+    Write-Host ("NOTE: bundling ffmpeg from PATH. If that is a 'full' build (winget's " +
+                "Gyan.FFmpeg is), the .exe roughly doubles in size; pin the 'essentials' " +
+                "build in %LOCALAPPDATA%\PyP6-build\ffmpeg for a release.") -ForegroundColor Yellow
 }
 
 # --- the checks that would otherwise ship broken ---------------------------
